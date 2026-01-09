@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// HomePage is the entry point of the app.
-/// It will later host settings, difficulty selection and scoreboard.
+import 'scores_page.dart';
+
 class HomePage extends StatelessWidget {
     const HomePage({super.key});
 
@@ -10,43 +10,59 @@ class HomePage extends StatelessWidget {
         return Scaffold(
             appBar: AppBar(
                 title: const Text('Simon Game'),
-            ),
-            body: Center(
-                child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                            const Text(
-                                'Welcome to Simon Infinite Mode',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
+                actions: [
+                    IconButton(
+                        icon: Image.asset(
+                            'assets/png-user.png',
+                            width: 28,
+                            height: 28,
+                        ),
+                        onPressed: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const ScoresPage(),
                                 ),
+                            );
+                        },
+                    ),
+                ],
+            ),
+            body: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                        const Text(
+                            'Welcome to Simon',
+                            style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
                             ),
-                            const SizedBox(height: 24),
-                            const Text(
-                                'Press the button below to start the infinite mode.\n'
-                                'Remember the sequence of colors and repeat it.',
-                                textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 32),
-                            ElevatedButton(
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                            'Choose a mode and try to remember the color sequence.\n'
+                            'Each difficulty changes the speed and challenge.',
+                            textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 32),
+                        SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
                                 onPressed: () {
-                                    Navigator.of(context).pushNamed('/game');
+                                    Navigator.pushNamed(context, '/mode');
                                 },
                                 child: const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                                    padding: EdgeInsets.symmetric(vertical: 14.0),
                                     child: Text(
-                                        'Play Infinite Mode',
+                                        'Choose Mode',
                                         style: TextStyle(fontSize: 18),
                                     ),
                                 ),
                             ),
-                        ],
-                    ),
+                        ),
+                    ],
                 ),
             ),
         );

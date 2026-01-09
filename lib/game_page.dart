@@ -9,30 +9,58 @@ class GamePage extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-        return Scaffold(
-            appBar: AppBar(
-                title: const Text('Infinite Mode'),
-            ),
-            body: Consumer<GameState>(
-                builder: (context, game, _) {
-                    return Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                            children: [
-                                _buildStatusHeader(game),
-                                const SizedBox(height: 24),
-                                _buildGrid(context, game),
-                                const SizedBox(height: 24),
-                                _buildControlButton(context, game),
-                            ],
-                        ),
-                    );
-                },
+        return WillPopScope(
+            onWillPop: () async {
+                final game = context.read<GameState>();
+
+                // Block system back while a game is running
+                if (game.isPlayerTurn || game.isShowingSequence) {
+                    return false;
+                }
+
+                return true;
+            },
+            child: Scaffold(
+                appBar: AppBar(
+                    title: const Text('Infinite Mode'),
+                    automaticallyImplyLeading: false,
+                ),
+                body: Consumer<GameState>(
+                    builder: (context, game, _) {
+                        return Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                                children: [
+                                    _buildStatusHeader(game),
+
+                                    // SPEED UP indicator (HARD mode)
+                                    if (game.showSpeedUp)
+                                        const Padding(
+                                            padding: EdgeInsets.only(top: 8),
+                                            child: Text(
+                                                'SPEED UP !!!',
+                                                style: TextStyle(
+                                                    color: Colors.red,
+                                                    fontSize: 26,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
+                                            ),
+                                        ),
+
+                                    const SizedBox(height: 24),
+                                    _buildGrid(context, game),
+                                    const SizedBox(height: 24),
+                                    _buildControls(context, game),
+                                ],
+                            ),
+                        );
+                    },
+                ),
             ),
         );
     }
 
-    /// Builds the top status area (score + state).
+    /// Builds the top status area (score + best score + state).
     Widget _buildStatusHeader(GameState game) {
         String statusText;
 
@@ -50,12 +78,24 @@ class GamePage extends StatelessWidget {
 
         return Column(
             children: [
-                Text(
-                    'Score: ${game.score}',
-                    style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                    ),
+                Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                        Text(
+                            'Score: ${game.score}',
+                            style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                        Text(
+                            'Best: ${game.bestScore}',
+                            style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                    ],
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -89,7 +129,6 @@ class GamePage extends StatelessWidget {
     Widget _buildTile(BuildContext context, GameState game, int index) {
         final bool isHighlighted = game.currentHighlight == index;
 
-        // Define base colors for the four tiles.
         final List<Color> baseColors = [
             Colors.green,
             Colors.red,
@@ -97,24 +136,18 @@ class GamePage extends StatelessWidget {
             Colors.blue,
         ];
 
-        // Brighten color when highlighted.
-        final Color baseColor = baseColors[index % baseColors.length];
+        final Color baseColor = baseColors[index];
         final Color displayColor = isHighlighted
             ? baseColor.withOpacity(0.9)
             : baseColor.withOpacity(0.5);
 
         return GestureDetector(
             onTap: () async {
-                // Only allow tap feedback during the player's turn
-                // and when the sequence is not being shown.
                 if (!game.isPlayerTurn || game.isShowingSequence) {
                     return;
                 }
 
-                // Briefly highlight the tapped tile.
                 await game.highlightTileBriefly(index);
-
-                // Then handle the game logic for this tap.
                 await game.handlePlayerTap(index);
             },
             child: Container(
@@ -134,26 +167,49 @@ class GamePage extends StatelessWidget {
         );
     }
 
-    /// Builds the bottom button to start or restart the game.
-    Widget _buildControlButton(BuildContext context, GameState game) {
-        final bool canStart = !game.isShowingSequence;
+    /// Builds Start and Back buttons depending on game state.
+    Widget _buildControls(BuildContext context, GameState game) {
+        final bool isInGame = game.isPlayerTurn || game.isShowingSequence;
 
-        return SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-                onPressed: canStart
-                    ? () async {
-                        await game.startNewGame();
-                    }
-                    : null,
-                child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12.0),
-                    child: Text(
-                        'Start',
-                        style: TextStyle(fontSize: 18),
+        if (isInGame) {
+            // Hide controls during the game
+            return const SizedBox.shrink();
+        }
+
+        return Column(
+            children: [
+                SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                        onPressed: () async {
+                            await game.startNewGame();
+                        },
+                        child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12.0),
+                            child: Text(
+                                'Start',
+                                style: TextStyle(fontSize: 18),
+                            ),
+                        ),
                     ),
                 ),
-            ),
+                const SizedBox(height: 12),
+                SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                        onPressed: () {
+                            Navigator.pop(context);
+                        },
+                        child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12.0),
+                            child: Text(
+                                'Back',
+                                style: TextStyle(fontSize: 18),
+                            ),
+                        ),
+                    ),
+                ),
+            ],
         );
     }
 }

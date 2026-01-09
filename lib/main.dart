@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import 'game_state.dart';
 import 'home_page.dart';
 import 'game_page.dart';
+import 'mode_page.dart';
 
 void main() {
     runApp(
         ChangeNotifierProvider(
-            create: (_) => GameState(),
+            create: (_) => GameState()..initLocalStorage(),
             child: const MyApp(),
         ),
     );
@@ -29,6 +30,7 @@ class MyApp extends StatelessWidget {
             initialRoute: '/',
             routes: {
                 '/': (context) => const HomePage(),
+                '/mode': (context) => const ModePage(),
                 '/game': (context) => const GamePage(),
             },
         );
